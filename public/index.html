@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Predictive Maintenance AI</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" data-page="overview">
+        <span class="brand-icon">PM</span>
+        <span>Predictive<br><small>Maintenance AI</small></span>
+      </a>
+
+      <p class="nav-label">WORKSPACE</p>
+      <nav class="navigation">
+        <button class="nav-link active" data-page="overview">
+          <span>◫</span> Overview
+        </button>
+        <button class="nav-link" data-page="prediction">
+          <span>＋</span> New prediction
+        </button>
+        <button class="nav-link" data-page="model">
+          <span>⌘</span> Model information
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection-card">
+          <span class="connection-dot"></span>
+          <div>
+            <strong>Model connection</strong>
+            <small id="sidebar-status">Checking API…</small>
+          </div>
+        </div>
+        <p class="sidebar-foot">AI4I 2020 · Academic project</p>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <p class="top-eyebrow">MACHINE HEALTH INTELLIGENCE</p>
+          <h1 id="page-heading">Overview</h1>
+        </div>
+        <div class="top-status"><span class="connection-dot"></span> <span id="top-status">Connecting</span></div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="page active" id="page-overview">
+        <div class="welcome-card">
+          <div class="welcome-copy">
+            <span class="welcome-tag">PREDICTIVE ANALYTICS PLATFORM</span>
+            <h2>Predict failure.<br><span>Prevent downtime.</span></h2>
+            <p>Analyse machine sensor readings using a trained machine-learning model and identify potential failure risk before maintenance decisions are made.</p>
+            <button class="primary-button" data-page="prediction">Start a prediction <span>→</span></button>
+          </div>
+          <div class="welcome-art" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="machine-symbol">⚙</div>
+            <span class="art-label label-one">SENSOR DATA</span>
+            <span class="art-label label-two">ML ANALYSIS</span>
+            <span class="art-label label-three">RISK OUTPUT</span>
+          </div>
+        </div>
+
+        <div class="section-heading">
+          <div><p class="eyebrow">MODEL SNAPSHOT</p><h2>Performance overview</h2></div>
+          <span class="live-label"><i></i> API data</span>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-icon blue">▦</span>
+            <p>Dataset records</p>
+            <strong id="stat-rows">—</strong>
+            <small>Records used for training</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon purple">◎</span>
+            <p>Model accuracy</p>
+            <strong id="stat-accuracy">—</strong>
+            <small>Overall test accuracy</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon orange">⌁</span>
+            <p>Failure recall</p>
+            <strong id="stat-recall">—</strong>
+            <small>Failures detected in test data</small>
+          </article>
+          <article class="stat-card">
+            <span class="stat-icon green">◈</span>
+            <p>ROC-AUC</p>
+            <strong id="stat-auc">—</strong>
+            <small>Classification performance</small>
+          </article>
+        </div>
+
+        <div class="overview-grid">
+          <article class="content-card">
+            <div class="card-heading"><div><p class="eyebrow">PROJECT WORKFLOW</p><h3>How it works</h3></div></div>
+            <div class="workflow">
+              <div class="workflow-item"><span>01</span><div><strong>Sensor input</strong><p>Enter machine type, temperature, speed, torque and tool wear.</p></div></div>
+              <div class="workflow-item"><span>02</span><div><strong>ML prediction</strong><p>The trained Random Forest model analyses the supplied readings.</p></div></div>
+              <div class="workflow-item"><span>03</span><div><strong>Risk assessment</strong><p>View failure probability, risk category and maintenance guidance.</p></div></div>
+            </div>
+          </article>
+          <article class="content-card project-card">
+            <p class="eyebrow">ABOUT THE PROJECT</p>
+            <h3>Predictive Maintenance AI</h3>
+            <p>An academic machine-learning prototype that estimates machine failure risk from manually supplied sensor readings.</p>
+            <div class="detail-row"><span>Dataset</span><strong>UCI AI4I 2020</strong></div>
+            <div class="detail-row"><span>Algorithm</span><strong>Random Forest</strong></div>
+            <div class="detail-row"><span>Input features</span><strong>6 sensor features</strong></div>
+            <div class="detail-row"><span>Backend</span><strong>FastAPI</strong></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- PREDICTION -->
+      <section class="page" id="page-prediction">
+        <div class="page-intro">
+          <p class="eyebrow">MACHINE ANALYSIS</p>
+          <h2>New machine prediction</h2>
+          <p>Enter the six machine readings below to estimate the probability of failure.</p>
+        </div>
+
+        <div class="prediction-layout">
+          <section class="content-card form-card">
+            <div class="card-heading">
+              <div><p class="eyebrow">INPUT PARAMETERS</p><h3>Machine sensor readings</h3></div>
+              <span class="step-label">01 / INPUT</span>
+            </div>
+
+            <form id="prediction-form">
+              <label class="form-label">Machine type
+                <select id="machine_type">
+                  <option value="L">L — Low quality variant</option>
+                  <option value="M" selected>M — Medium quality variant</option>
+                  <option value="H">H — High quality variant</option>
+                </select>
+              </label>
+
+              <div class="input-grid">
+                <label class="form-label">Air temperature <small>Kelvin (K)</small>
+                  <input id="air_temperature" type="number" min="250" max="350" step="0.1" value="300.0" required>
+                </label>
+                <label class="form-label">Process temperature <small>Kelvin (K)</small>
+                  <input id="process_temperature" type="number" min="250" max="400" step="0.1" value="310.0" required>
+                </label>
+                <label class="form-label">Rotational speed <small>Revolutions per minute (RPM)</small>
+                  <input id="rotational_speed" type="number" min="0" max="5000" step="1" value="1500" required>
+                </label>
+                <label class="form-label">Torque <small>Newton metres (Nm)</small>
+                  <input id="torque" type="number" min="0" max="100" step="0.1" value="40" required>
+                </label>
+                <label class="form-label full-width">Tool wear <small>Minutes</small>
+                  <input id="tool_wear" type="number" min="0" max="300" step="1" value="100" required>
+                </label>
+              </div>
+
+              <button id="submit-button" class="primary-button submit-button" type="submit">
+                Analyse machine <span>→</span>
+              </button>
+              <p id="message" class="form-message" role="status">Model status: checking…</p>
+            </form>
+          </section>
+
+          <section class="content-card result-card">
+            <div class="card-heading">
+              <div><p class="eyebrow">MODEL OUTPUT</p><h3>Prediction results</h3></div>
+              <span class="step-label">02 / RESULT</span>
+            </div>
+
+            <div id="empty-state" class="empty-state">
+              <div class="empty-symbol">⌁</div>
+              <h3>Waiting for analysis</h3>
+              <p>Submit machine readings to display the estimated failure risk and maintenance recommendation.</p>
+            </div>
+
+            <div id="result" hidden>
+              <div class="risk-header">
+                <span id="risk-pill" class="risk-pill">—</span>
+                <span class="muted-text">Estimated failure risk</span>
+              </div>
+              <div class="probability-block">
+                <strong id="probability">0%</strong>
+                <span>Failure probability</span>
+              </div>
+              <div class="meter"><div id="meter-fill"></div></div>
+              <div class="result-detail">
+                <small>MODEL PREDICTION</small>
+                <strong id="prediction-text">—</strong>
+              </div>
+              <div class="recommendation-box">
+                <small>MAINTENANCE RECOMMENDATION</small>
+                <p id="recommendation-text"></p>
+              </div>
+              <p id="notice" class="notice"></p>
+            </div>
+            <div id="error-box" class="error-box" hidden></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- MODEL INFORMATION -->
+      <section class="page" id="page-model">
+        <div class="page-intro">
+          <p class="eyebrow">MODEL TRANSPARENCY</p>
+          <h2>Model information</h2>
+          <p>Details about the dataset, model configuration, input features and evaluation metrics.</p>
+        </div>
+
+        <div class="model-summary-grid">
+          <article class="content-card"><p class="eyebrow">ALGORITHM</p><h3>Random Forest Classifier</h3><p>Ensemble machine-learning algorithm used to classify machine failure based on sensor readings.</p></article>
+          <article class="content-card"><p class="eyebrow">DATASET</p><h3>UCI AI4I 2020</h3><p>Predictive maintenance dataset containing machine operating conditions and failure labels.</p></article>
+        </div>
+
+        <article class="content-card metrics-card">
+          <div class="card-heading"><div><p class="eyebrow">TEST EVALUATION</p><h3>Model performance metrics</h3></div></div>
+          <div class="metrics-grid">
+            <div><span>Accuracy</span><strong id="model-accuracy">—</strong></div>
+            <div><span>Failure precision</span><strong id="model-precision">—</strong></div>
+            <div><span>Failure recall</span><strong id="model-recall">—</strong></div>
+            <div><span>Failure F1-score</span><strong id="model-f1">—</strong></div>
+            <div><span>F2-score</span><strong id="model-f2">—</strong></div>
+            <div><span>ROC-AUC</span><strong id="model-auc">—</strong></div>
+            <div><span>Classification threshold</span><strong id="model-threshold">—</strong></div>
+            <div><span>Training records</span><strong id="model-train-rows">—</strong></div>
+            <div><span>Validation records</span><strong id="model-validation-rows">—</strong></div>
+            <div><span>Test records</span><strong id="model-test-rows">—</strong></div>
+          </div>
+          <p class="data-note" id="model-data-status">Loading model metadata from the API…</p>
+        </article>
+
+        <article class="content-card features-card">
+          <div class="card-heading"><div><p class="eyebrow">MODEL INPUTS</p><h3>Six input features</h3></div></div>
+          <div class="feature-list">
+            <div><strong>01</strong><span>Machine type</span><small>L / M / H</small></div>
+            <div><strong>02</strong><span>Air temperature</span><small>Kelvin (K)</small></div>
+            <div><strong>03</strong><span>Process temperature</span><small>Kelvin (K)</small></div>
+            <div><strong>04</strong><span>Rotational speed</span><small>RPM</small></div>
+            <div><strong>05</strong><span>Torque</span><small>Nm</small></div>
+            <div><strong>06</strong><span>Tool wear</span><small>Minutes</small></div>
+          </div>
+        </article>
+
+        <div class="disclaimer">
+          <strong>Important limitation</strong>
+          <p>This is an academic prototype that estimates failure probability from supplied readings. It is not connected to live industrial machinery and is not a safety-certified diagnostic system. Predictions should not replace professional inspection or operational safety procedures.</p>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Predictive Maintenance AI</span>
+        <span>Academic project · UCI AI4I 2020 dataset</span>
+      </footer>
+    </main>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

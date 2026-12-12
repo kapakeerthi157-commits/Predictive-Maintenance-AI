@@ -1,0 +1,11 @@
+START HERE
+1. Extract this ZIP and open the folder in VS Code.
+2. Follow README.md section 4 to create the virtual environment and install dependencies.
+3. Download the official UCI AI4I 2020 CSV into dataset/ai4i2020.csv.
+4. Clean it in Colab using notebooks/colab_data_cleaning_and_eda.py (optional but recommended), then put the cleaned CSV in dataset/ai4i2020.csv.
+5. Run: python src/train_model.py
+6. Run: python -m uvicorn app:app --reload
+7. Open http://127.0.0.1:8000
+8. Deploy the trained project to Vercel using README.md section 10.
+
+No Streamlit. No hardware. No pre-fabricated or fake ML model is included; train the model on the dataset first.

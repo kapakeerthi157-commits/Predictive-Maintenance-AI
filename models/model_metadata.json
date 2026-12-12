@@ -1,0 +1,62 @@
+{
+  "rows_used": 10000,
+  "train_rows": 7000,
+  "validation_rows": 1000,
+  "test_rows": 2000,
+  "accuracy": 0.9795,
+  "precision_failure": 0.7288,
+  "recall_failure": 0.6324,
+  "f1_failure": 0.6772,
+  "f2_failure": 0.6495,
+  "roc_auc": 0.9708,
+  "threshold": 0.46,
+  "confusion_matrix": [
+    [
+      1916,
+      16
+    ],
+    [
+      25,
+      43
+    ]
+  ],
+  "classification_report": {
+    "No failure": {
+      "precision": 0.9871200412158682,
+      "recall": 0.9917184265010351,
+      "f1-score": 0.989413891040537,
+      "support": 1932.0
+    },
+    "Failure": {
+      "precision": 0.7288135593220338,
+      "recall": 0.6323529411764706,
+      "f1-score": 0.6771653543307087,
+      "support": 68.0
+    },
+    "accuracy": 0.9795,
+    "macro avg": {
+      "precision": 0.857966800268951,
+      "recall": 0.8120356838387528,
+      "f1-score": 0.8332896226856228,
+      "support": 2000.0
+    },
+    "weighted avg": {
+      "precision": 0.9783376208314778,
+      "recall": 0.9795,
+      "f1-score": 0.9787974407924028,
+      "support": 2000.0
+    }
+  },
+  "algorithm": "Random Forest (300 trees, balanced_subsample)",
+  "target": "Machine failure",
+  "features": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "dataset": "UCI AI4I 2020 Predictive Maintenance Dataset",
+  "note": "Threshold selected using validation data. Final metrics use an untouched stratified test set. Performance is not a guarantee of real-world results."
+}

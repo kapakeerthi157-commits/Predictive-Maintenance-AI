@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+.vercel/
+.env
+models/*.joblib
+!models/.gitkeep
+dataset/*.csv
+!dataset/README.md
+reports/*.png
+reports/*.json
