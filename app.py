@@ -1,28 +1,41 @@
 
 from pathlib import Path
 from typing import List
+from functools import lru_cache
 import json
+
 import joblib
 import pandas as pd
-
 from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+
+# --------------------------------------------------
+# PROJECT PATHS
+# --------------------------------------------------
+
 BASE_DIR = Path(__file__).resolve().parent
+
 MODEL_DIR = BASE_DIR / "models"
 MODEL_PATH = MODEL_DIR / "predictive_maintenance_model.joblib"
 METADATA_PATH = MODEL_DIR / "model_metadata.json"
-PUBLIC_DIR = BASE_DIR / "public"
+
+
+# --------------------------------------------------
+# FASTAPI APPLICATION
+# --------------------------------------------------
 
 app = FastAPI(
     title="Predictive Maintenance AI",
-    description="Machine-failure risk prediction from supplied sensor readings.",
-    version="1.1.0",
+    description="Machine failure risk prediction using machine sensor readings.",
+    version="1.2.0"
 )
 
-app.mount("/static", StaticFiles(directory=str(PUBLIC_DIR)), name="static")
+
+# --------------------------------------------------
+# MODEL FEATURES
+# Keep this order identical to model training.
+# --------------------------------------------------
 
 FEATURES = [
     "Type",
@@ -30,150 +43,268 @@ FEATURES = [
     "Process temperature [K]",
     "Rotational speed [rpm]",
     "Torque [Nm]",
-    "Tool wear [min]",
+    "Tool wear [min]"
 ]
 
 
+# --------------------------------------------------
+# REQUEST DATA VALIDATION
+# --------------------------------------------------
+
 class SensorReading(BaseModel):
+
     machine_type: str = Field(..., pattern="^(L|M|H)$")
+
     air_temperature: float = Field(..., ge=250, le=350)
+
     process_temperature: float = Field(..., ge=250, le=400)
+
     rotational_speed: float = Field(..., ge=0, le=5000)
+
     torque: float = Field(..., ge=0, le=100)
+
     tool_wear: float = Field(..., ge=0, le=300)
 
 
 class BatchReadings(BaseModel):
+
     readings: List[SensorReading]
 
 
+# --------------------------------------------------
+# LOAD MODEL METADATA
+# --------------------------------------------------
+
 def load_metadata():
+
     if not METADATA_PATH.exists():
         return {}
 
     try:
-        return json.loads(METADATA_PATH.read_text(encoding="utf-8"))
+        with open(METADATA_PATH, "r", encoding="utf-8") as file:
+            return json.load(file)
+
     except (json.JSONDecodeError, OSError):
         return {}
 
 
+# --------------------------------------------------
+# LOAD TRAINED ML MODEL
+# --------------------------------------------------
+
+@lru_cache(maxsize=1)
 def load_model():
+
     if not MODEL_PATH.exists():
+
         raise HTTPException(
             status_code=503,
-            detail="Model not found. Run python src/train_model.py first."
+            detail="Trained model file is missing."
         )
 
     try:
-        return joblib.load(MODEL_PATH)
+
+        model = joblib.load(MODEL_PATH)
+
+        return model
+
     except Exception as exc:
+
         raise HTTPException(
             status_code=500,
-            detail=f"Could not load model artifact: {exc}"
+            detail=f"Model loading failed: {str(exc)}"
         )
 
 
-def to_frame(reading: SensorReading) -> pd.DataFrame:
-    return pd.DataFrame([{
+# --------------------------------------------------
+# CONVERT SENSOR INPUT INTO MODEL DATAFRAME
+# --------------------------------------------------
+
+def to_frame(reading: SensorReading):
+
+    data = {
         "Type": reading.machine_type,
         "Air temperature [K]": reading.air_temperature,
         "Process temperature [K]": reading.process_temperature,
         "Rotational speed [rpm]": reading.rotational_speed,
         "Torque [Nm]": reading.torque,
-        "Tool wear [min]": reading.tool_wear,
-    }], columns=FEATURES)
+        "Tool wear [min]": reading.tool_wear
+    }
 
+    return pd.DataFrame([data], columns=FEATURES)
+
+
+# --------------------------------------------------
+# PREDICT FAILURE FOR ONE MACHINE
+# --------------------------------------------------
 
 def predict_one(model, reading: SensorReading):
+
     frame = to_frame(reading)
 
-    probabilities = model.predict_proba(frame)[0]
-    classes = list(model.classes_)
+    try:
 
-    if 1 not in classes:
-        failure_probability = 0.0
-    else:
-        failure_probability = float(
-            probabilities[classes.index(1)]
+        probabilities = model.predict_proba(frame)[0]
+
+        classes = list(model.classes_)
+
+        if 1 not in classes:
+
+            failure_probability = 0.0
+
+        else:
+
+            failure_probability = float(
+                probabilities[classes.index(1)]
+            )
+
+    except Exception as exc:
+
+        raise HTTPException(
+            status_code=500,
+            detail=f"Prediction failed: {str(exc)}"
         )
 
     metadata = load_metadata()
-    threshold = float(metadata.get("threshold", 0.5))
 
-    # Use the threshold selected during validation.
-    prediction = failure_probability >= threshold
+    threshold = float(metadata.get("threshold", 0.46))
 
-    # Risk bands are a separate display interpretation.
+    predicted_failure = failure_probability >= threshold
+
+    # Risk classification
+
     if failure_probability >= 0.65:
-        risk = "HIGH"
-        advice = "Arrange an inspection promptly and assess whether operation should continue."
+
+        risk_level = "HIGH"
+
+        recommendation = (
+            "Arrange an inspection promptly and assess "
+            "whether operation should continue."
+        )
+
     elif failure_probability >= 0.35:
-        risk = "MEDIUM"
-        advice = "Schedule an inspection and monitor the sensor readings."
+
+        risk_level = "MEDIUM"
+
+        recommendation = (
+            "Schedule an inspection and monitor "
+            "the sensor readings."
+        )
+
     else:
-        risk = "LOW"
-        advice = "No immediate alert from this model; continue routine checks."
+
+        risk_level = "LOW"
+
+        recommendation = (
+            "No immediate alert from this model; "
+            "continue routine checks."
+        )
 
     return {
-        "predicted_failure": bool(prediction),
-        "failure_probability": round(failure_probability, 4),
+
+        "predicted_failure": bool(predicted_failure),
+
+        "failure_probability": round(
+            failure_probability, 4
+        ),
+
         "classification_threshold": threshold,
-        "risk_level": risk,
-        "recommendation": advice,
+
+        "risk_level": risk_level,
+
+        "recommendation": recommendation,
+
         "model_prediction": (
-            "Failure predicted" if prediction
+            "Failure predicted"
+            if predicted_failure
             else "No failure predicted"
         ),
+
         "notice": (
-            "This is a statistical estimate from supplied readings, "
-            "not a guarantee or a live machine connection."
-        ),
+            "This is a statistical estimate from supplied "
+            "readings, not a guarantee or a live machine connection."
+        )
     }
 
 
-@app.get("/")
-def home():
-    return FileResponse(PUBLIC_DIR / "index.html")
-
+# --------------------------------------------------
+# HEALTH CHECK
+# --------------------------------------------------
 
 @app.get("/health")
 def health():
+
     return {
+
         "status": "ok",
-        "model_trained": MODEL_PATH.exists(),
-        "metadata_available": METADATA_PATH.exists(),
+
+        "model_trained": MODEL_PATH.is_file(),
+
+        "metadata_available": METADATA_PATH.is_file(),
+
+        "model_file": MODEL_PATH.name,
+
+        "metadata_file": METADATA_PATH.name
     }
 
+
+# --------------------------------------------------
+# MODEL PERFORMANCE INFORMATION
+# --------------------------------------------------
 
 @app.get("/api/model-info")
 def model_info():
-    if not MODEL_PATH.exists():
-        return {
-            "trained": False,
-            "message": "Train the model using the AI4I 2020 dataset."
-        }
+
+    if not MODEL_PATH.is_file():
+
+        raise HTTPException(
+            status_code=503,
+            detail="Trained model file is not available."
+        )
+
+    metadata = load_metadata()
+
+    if not metadata:
+
+        raise HTTPException(
+            status_code=503,
+            detail="Model metadata file is missing or invalid."
+        )
 
     return {
         "trained": True,
-        **load_metadata()
+        **metadata
     }
 
 
+# --------------------------------------------------
+# SINGLE MACHINE PREDICTION
+# --------------------------------------------------
+
 @app.post("/api/predict")
 def predict(reading: SensorReading):
+
     model = load_model()
+
     return predict_one(model, reading)
 
 
+# --------------------------------------------------
+# BATCH MACHINE PREDICTION
+# --------------------------------------------------
+
 @app.post("/api/predict-batch")
 def predict_batch(payload: BatchReadings):
+
     if not payload.readings:
+
         raise HTTPException(
             status_code=400,
             detail="Please provide at least one reading."
         )
 
     if len(payload.readings) > 200:
+
         raise HTTPException(
             status_code=413,
             detail="Maximum 200 readings per request."
@@ -181,10 +312,14 @@ def predict_batch(payload: BatchReadings):
 
     model = load_model()
 
+    results = [
+        predict_one(model, reading)
+        for reading in payload.readings
+    ]
+
     return {
-        "count": len(payload.readings),
-        "results": [
-            predict_one(model, reading)
-            for reading in payload.readings
-        ]
+
+        "count": len(results),
+
+        "results": results
     }
