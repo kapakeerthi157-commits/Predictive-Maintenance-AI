@@ -1,233 +1,381 @@
-# Predictive Maintenance AI — Project Package
+ 
+# Predictive Maintenance AI
 
-A software-only machine-learning project that estimates machine-failure risk from supplied sensor readings. It uses the UCI AI4I 2020 Predictive Maintenance Dataset.
+**An AI-powered machine failure prediction system using Machine Learning.**
 
-## 1. Architecture
+Predictive Maintenance AI is a software-based machine learning project that estimates the probability of industrial machine failure using operating sensor measurements. It uses a trained Random Forest classifier and provides predictions through a FastAPI backend and a responsive web dashboard.
 
-```text
-UCI AI4I 2020 CSV
-       |
-       v
-Google Colab: data inspection, cleaning, EDA
-       |
-       v
-Clean CSV exported to project/dataset/
-       |
-       v
-VS Code: src/train_model.py
-       |
-       +--> Random Forest pipeline + evaluation metrics
-       |        |
-       |        +--> models/predictive_maintenance_model.joblib
-       |        +--> models/model_metadata.json
-       |
-       v
-FastAPI backend (app.py)
-       |
-       +--> /api/predict
-       +--> /api/predict-batch
-       +--> /health
-       |
-       v
-HTML / CSS / JavaScript web interface (public/)
-       |
-       v
-Local testing or Vercel deployment
+**Live Demo:** https://predictive-maintenance-ai-zlrb.vercel.app/
+
+**GitHub Repository:** https://github.com/kapakeerthi157-commits/Predictive-Maintenance-AI
+
+---
+
+## 1. Project Overview
+
+Unexpected machine failures can cause production delays, maintenance costs and equipment downtime.
+
+This project explores how machine learning can help identify potential failures using sensor readings collected from machine operations.
+
+Users enter machine operating values through the web interface. The trained model analyses these values and returns:
+- Estimated machine failure probability.
+- Failure prediction.
+- Risk category (LOW, MEDIUM or HIGH).
+- Maintenance recommendation.
+
+This is a predictive analytics prototype, not a live industrial monitoring system.
+
+## 2. Objectives
+
+- Develop a machine failure prediction model using supervised machine learning.
+- Perform data cleaning and exploratory data analysis.
+- Handle class imbalance during model training.
+- Evaluate the model using multiple classification metrics.
+- Build a FastAPI backend for model predictions.
+- Develop a responsive web interface.
+- Deploy the application using Vercel.
+
+## 3. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Programming language | Python |
+| Data processing | Pandas, NumPy |
+| Machine learning | Scikit-learn |
+| ML algorithm | Random Forest Classifier |
+| Model preprocessing | OneHotEncoder, StandardScaler |
+| Model storage | Joblib |
+| Backend | FastAPI |
+| Frontend | HTML, CSS, JavaScript |
+| Data cleaning and EDA | Google Colab |
+| Development environment | VS Code |
+| Deployment | Vercel |
+| Version control | Git and GitHub |
+
+## 4. Dataset
+
+**Dataset:** AI4I 2020 Predictive Maintenance Dataset
+
+**Source:** UCI Machine Learning Repository
+
+https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
+
+Dataset details:
+- Total records: 10,000
+- Normal machine records: 9,661
+- Failure records: 339
+- Target variable: `Machine failure`
+
+The dataset contains machine operating conditions and failure labels. It is used to train and evaluate the machine learning model.
+
+### Input Features
+
+The model uses six features:
+
+| Feature | Description |
+|---|---|
+| Type | Machine quality variant (L, M or H) |
+| Air temperature | Ambient air temperature in Kelvin |
+| Process temperature | Machine process temperature in Kelvin |
+| Rotational speed | Machine speed in RPM |
+| Torque | Operating torque in Nm |
+| Tool wear | Accumulated tool wear in minutes |
+
+The model uses the six operating features rather than the individual failure-mode indicator columns.
+
+## 5. Data Preprocessing
+
+Data preparation and exploratory analysis are performed using Python and Google Colab.
+
+Main steps:
+1. Load the original dataset.
+2. Inspect the dataset structure and data types.
+3. Remove duplicate records.
+4. Handle missing values.
+5. Convert categorical and target columns into appropriate data types.
+6. Inspect the target class distribution.
+7. Select the six model input features and target variable.
+8. Prepare the data for model training.
+
+The dataset is imbalanced because normal machine records are much more common than failure records.
+
+The Random Forest model uses `balanced_subsample` class weighting to help address this imbalance.
+
+## 6. Machine Learning Model
+
+**Algorithm:** Random Forest Classifier
+
+The model is implemented using a Scikit-learn pipeline.
+
+Configuration:
+- Number of trees: 300
+- Class weighting: `balanced_subsample`
+- Random state: 42
+- Minimum samples per leaf: 2
+- Categorical preprocessing: One-Hot Encoding
+- Numerical preprocessing: Standard Scaling
+
+### Training and Evaluation
+
+The dataset is divided using stratified sampling:
+
+| Dataset | Records | Percentage |
+|---|---:|---:|
+| Training | 7,000 | 70% |
+| Validation | 1,000 | 10% |
+| Testing | 2,000 | 20% |
+| **Total** | **10,000** | **100%** |
+
+The validation set is used to select the classification threshold. Final evaluation is performed on an untouched test set.
+
+**Selected classification threshold: 0.46**
+
+## 7. Model Evaluation Results
+
+The final model achieved the following test results:
+
+| Metric | Result |
+|---|---:|
+| Accuracy | 97.95% |
+| Failure Precision | 72.88% |
+| Failure Recall | 63.24% |
+| F1-score | 67.72% |
+| F2-score | 64.95% |
+| ROC-AUC | 97.08% |
+
+### Confusion Matrix
+
+| Actual / Predicted | No Failure | Failure |
+|---|---:|---:|
+| No Failure | 1,916 | 16 |
+| Failure | 25 | 43 |
+
+These results show that the model identifies many normal operating cases correctly, while also detecting a portion of actual failure cases.
+
+Accuracy alone is not sufficient to evaluate this project because machine failures are relatively rare. Failure precision and recall are also important.
+
+## 8. System Architecture
+
+```mermaid
+flowchart TD
+    A["UCI AI4I 2020 Dataset"] --> B["Google Colab: Data Cleaning and EDA"]
+    B --> C["Prepared Dataset"]
+    C --> D["Random Forest Training"]
+    D --> E["Model Evaluation"]
+    E --> F["Trained Model and Metadata"]
+    F --> G["FastAPI Backend"]
+    H["User Sensor Inputs"] --> I["Web Dashboard"]
+    I --> G
+    G --> J["Failure Probability and Risk Assessment"]
+    J --> I
+    I --> K["Prediction and Maintenance Recommendation"]
 ```
 
-## 2. Technology stack
+### Workflow
 
-- Python 3.12
-- Google Colab for data cleaning and exploratory data analysis
-- Pandas and NumPy for data processing
-- Scikit-learn Random Forest for supervised classification
-- Joblib for model persistence
-- FastAPI for the Python API
-- HTML, CSS and JavaScript for the web interface
-- Vercel Python runtime for deployment
+1. Dataset is inspected and prepared.
+2. A Random Forest classifier is trained and evaluated.
+3. The trained model and metadata are saved.
+4. FastAPI loads the trained model.
+5. The user enters machine sensor readings.
+6. The backend processes the input and generates a prediction.
+7. The dashboard displays the probability, risk category and recommendation.
 
-**No Streamlit is used.** No Arduino, ESP32, physical sensors or hardware are required.
+## 9. Application Features
 
-## 3. Project structure
+- Responsive web dashboard.
+- Machine sensor input form.
+- Machine type selection (L, M and H).
+- Real-time API-based prediction requests.
+- Failure probability display.
+- LOW, MEDIUM and HIGH risk categories.
+- Maintenance recommendations.
+- Model performance metrics.
+- Backend health status.
+- Model information page.
+- Desktop and mobile browser support.
+
+### Risk Categories
+
+The application displays risk categories using probability bands:
+
+| Failure Probability | Risk Level |
+|---|---|
+| Below 35% | LOW |
+| 35% to below 65% | MEDIUM |
+| 65% or above | HIGH |
+
+These are application display categories, not certified industrial safety limits. The classification threshold of 0.46 is used separately to determine the model's failure prediction.
+
+## 10. API Endpoints
+
+The FastAPI backend provides the following endpoints:
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/health` | Checks backend and model availability |
+| GET | `/api/model-info` | Returns model metadata and evaluation metrics |
+| POST | `/api/predict` | Predicts failure for one machine reading |
+| POST | `/api/predict-batch` | Predicts failure for multiple readings |
+
+### Example Prediction Request
+
+```json
+{
+  "machine_type": "M",
+  "air_temperature": 300,
+  "process_temperature": 310,
+  "rotational_speed": 1500,
+  "torque": 40,
+  "tool_wear": 100
+}
+```
+
+The prediction endpoint returns the estimated failure probability, classification, risk level and recommendation.
+
+Batch prediction accepts up to 200 readings per request.
+
+## 11. Project Structure
 
 ```text
 Predictive_Maintenance_AI/
+│
 ├── app.py
 ├── requirements.txt
 ├── .python-version
 ├── vercel.json
 ├── README.md
+│
 ├── dataset/
 │   └── README.md
+│
 ├── models/
-│   └── .gitkeep
+│   ├── predictive_maintenance_model.joblib
+│   └── model_metadata.json
+│
 ├── notebooks/
 │   └── colab_data_cleaning_and_eda.py
+│
 ├── public/
 │   ├── index.html
 │   ├── styles.css
 │   └── app.js
+│
 ├── reports/
+│
 └── src/
     ├── download_dataset.py
     └── train_model.py
 ```
 
-## 4. Setup in VS Code (Windows)
+## 12. Running the Backend Locally
 
-Open this extracted project folder in VS Code. Open Terminal → New Terminal and run:
+### Prerequisites
+
+- Python 3.11 recommended.
+- VS Code.
+- Git.
+- Required project files and trained model artifacts.
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/kapakeerthi157-commits/Predictive-Maintenance-AI.git
+```
+
+### Step 2: Open the project folder
+
+```bash
+cd Predictive-Maintenance-AI
+```
+
+### Step 3: Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+Activate it in Windows PowerShell:
 
 ```powershell
-python --version
-python -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
+.venv\Scripts\Activate.ps1
+```
+
+### Step 4: Install dependencies
+
+```bash
 python -m pip install -r requirements.txt
 ```
 
-If Windows blocks `pip.exe`, keep using `python -m pip` as shown above.
+### Step 5: Start the FastAPI backend
 
-## 5. Get the dataset
-
-Official dataset page:
-https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
-
-You can download it manually, extract the CSV, and save it as:
-
-`dataset/ai4i2020.csv`
-
-Or try the helper script:
-
-```powershell
-python src/download_dataset.py
-```
-
-If the download script cannot access UCI from your network, use the official page and place the CSV manually.
-
-## 6. Clean and explore data in Google Colab
-
-1. Open Google Colab.
-2. Upload `notebooks/colab_data_cleaning_and_eda.py` or copy its cells into a notebook.
-3. Upload the original AI4I CSV when prompted.
-4. Run the notebook cells.
-5. Download `ai4i2020_clean.csv`.
-6. Put it into this project's `dataset` folder and rename it `ai4i2020.csv`.
-
-The notebook performs basic duplicate removal, type conversion, missing-value handling, class-distribution inspection and CSV export. It does not invent or oversample failure records.
-
-## 7. Train the actual ML model
-
-Back in VS Code, with the virtual environment active:
-
-```powershell
-python src/train_model.py
-```
-
-This creates:
-- `models/predictive_maintenance_model.joblib`
-- `models/model_metadata.json`
-- `reports/evaluation_metrics.json`
-
-The script uses a stratified 80/20 train/test split and reports accuracy, failure-class precision, recall, F1, ROC-AUC and a confusion matrix. Pay particular attention to failure-class recall and precision because the failure class is comparatively rare.
-
-Do not claim a particular accuracy until you run the script and read your own evaluation report.
-
-## 8. Run locally
-
-```powershell
+```bash
 python -m uvicorn app:app --reload
 ```
 
-Open:
-- Web app: http://127.0.0.1:8000
-- API health: http://127.0.0.1:8000/health
-- Interactive API docs: http://127.0.0.1:8000/docs
+The local API will be available at:
 
-The UI displays a clear message if the model has not yet been trained. Train it before trying predictions.
+- API: http://127.0.0.1:8000
+- Health: http://127.0.0.1:8000/health
+- API documentation: http://127.0.0.1:8000/docs
 
-## 9. API endpoints
+The deployed web application is available through the Vercel link above.
 
-### GET `/health`
-Checks API availability and whether a trained model file exists.
+## 13. Deployment
 
-### GET `/api/model-info`
-Returns training metadata when available.
+The application is deployed using Vercel.
 
-### POST `/api/predict`
-Example JSON:
+**Live application:**
 
-```json
-{
-  "machine_type": "M",
-  "air_temperature": 300.0,
-  "process_temperature": 310.0,
-  "rotational_speed": 1500,
-  "torque": 40.0,
-  "tool_wear": 100
-}
-```
+https://predictive-maintenance-ai-zlrb.vercel.app/
 
-### POST `/api/predict-batch`
-Accepts a JSON object with a `readings` array, maximum 200 rows per request.
+The deployment includes:
+- FastAPI backend.
+- Trained machine learning model.
+- Model metadata.
+- HTML, CSS and JavaScript frontend.
 
-## 10. Deploy to Vercel
+The trained model artifact and metadata must be included in the deployment for prediction functionality.
 
-Vercel supports FastAPI on its Python runtime. The app entry point is `app.py`; the static web assets are in `public/`.
+## 14. Limitations
 
-1. Create a GitHub repository and upload the project.
-2. Do not commit `.venv/`.
-3. Commit the trained model artifact `models/predictive_maintenance_model.joblib` and `models/model_metadata.json` if the deployment needs to make predictions. The `.gitignore` excludes model files by default, so force-add only the trained artifact after reviewing it:
+- Predictions are based on the AI4I 2020 benchmark dataset.
+- The application does not connect to physical machines or live sensors.
+- The model's estimates are not guaranteed to reflect real-world failure conditions.
+- The model does not provide a certified safety diagnosis.
+- Prediction history is not currently stored in a database.
+- Model performance may change when applied to different industrial environments.
 
-```powershell
-git add -f models/predictive_maintenance_model.joblib
-git add models/model_metadata.json
-git add .
-git commit -m "Add predictive maintenance project"
-git push
-```
+This project is intended for educational and demonstration purposes. It should not be used as the sole basis for safety-critical maintenance decisions.
 
-4. In Vercel, choose **Add New → Project**, import the repository, and deploy.
-5. Use the project root as the Root Directory. Vercel should detect FastAPI and the Python runtime.
-6. After deployment, open the deployed URL. Check `/health` and then test the prediction page.
+## 15. Future Enhancements
 
-Alternatively install the Vercel CLI and deploy from the project folder:
+- Integrate live industrial sensor data.
+- Add prediction history and database storage.
+- Provide downloadable prediction reports.
+- Add CSV-based batch prediction through the web interface.
+- Implement explainable AI using SHAP.
+- Compare Random Forest with other machine learning algorithms.
+- Explore Remaining Useful Life prediction.
 
-```powershell
-npm install -g vercel
-vercel
-vercel --prod
-```
+## 16. Conclusion
 
-If Vercel's build reports a Python dependency or package-size issue, inspect the build logs first. Avoid adding unrelated packages. Keep the model file small and include only the required project files.
+Predictive Maintenance AI demonstrates how machine learning can be applied to industrial predictive maintenance.
 
-**Important:** The trained model must be present in the deployment bundle. Vercel's serverless filesystem should be treated as temporary/read-only for application data; this project only reads the packaged model and does not rely on writing prediction history to disk.
+The project covers the complete workflow, from dataset preparation and model training to backend API development, frontend integration and cloud deployment.
 
-## 11. Model and project limitations
+It provides practical experience in Python, data preprocessing, supervised machine learning, model evaluation, FastAPI, web development and deployment.
 
-- This is a binary classification prototype: no failure predicted vs failure predicted.
-- It uses five supplied sensor measurements plus machine type.
-- The dataset is a benchmark dataset, not a connection to an actual factory.
-- The risk bands are display thresholds on the model's estimated failure probability; they are not calibrated safety limits.
-- A model output is decision support, not a guarantee. Never use this prototype as the sole basis for safety-critical maintenance decisions.
-- The current version does not persist user prediction history or connect to live sensor feeds.
+## 17. References
 
-## 12. Suggested future improvements
+1. UCI Machine Learning Repository — AI4I 2020 Predictive Maintenance Dataset  
+   https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
 
-- Compare Random Forest with Logistic Regression, Decision Tree and XGBoost using the same split/cross-validation protocol.
-- Add SHAP explanations after confirming deployment size and runtime compatibility.
-- Add CSV batch upload and downloadable prediction reports.
-- Add authenticated users and a managed database if prediction history is required.
-- Explore NASA C-MAPSS as a separate Remaining Useful Life regression extension.
+2. Scikit-learn Documentation  
+   https://scikit-learn.org/stable/
 
-## 13. Interview explanation
+3. FastAPI Documentation  
+   https://fastapi.tiangolo.com/
 
-"Predictive Maintenance AI is a software-based machine-learning project that estimates the probability of machine failure from sensor measurements such as air temperature, process temperature, rotational speed, torque and tool wear. I use the AI4I 2020 dataset, clean and explore it in Google Colab, then train and evaluate a Random Forest classifier in Python. I expose the trained model through a FastAPI backend and build a web interface using HTML, CSS and JavaScript. The backend can run locally in VS Code and be deployed on Vercel. It is a prediction prototype based on provided data, not a physical or live machine-monitoring system."
-
-## 14. References
-
-- UCI Machine Learning Repository — AI4I 2020 Predictive Maintenance Dataset:
-  https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset
-- Vercel FastAPI documentation:
-  https://vercel.com/docs/frameworks/backend/fastapi
-- Scikit-learn documentation:
-  https://scikit-learn.org/stable/
+4. Vercel Documentation  
+   https://vercel.com/docs
