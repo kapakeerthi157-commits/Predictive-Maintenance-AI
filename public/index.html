@@ -60,11 +60,7 @@
           <div class="welcome-copy">
             <span class="welcome-tag">PREDICTIVE ANALYTICS PLATFORM</span>
             <h2>Predict failure.<br><span>Prevent downtime.</span></h2>
-            <p>
-              Analyse machine sensor readings using a trained machine-learning
-              model and identify potential failure risk before maintenance
-              decisions are made.
-            </p>
+            <p>Analyse machine sensor readings using a trained machine-learning model and identify potential failure risk before maintenance decisions are made.</p>
             <button class="primary-button" data-page="prediction">
               Start a prediction <span>→</span>
             </button>
@@ -157,22 +153,11 @@
           <article class="content-card project-card">
             <p class="eyebrow">ABOUT THE PROJECT</p>
             <h3>Predictive Maintenance AI</h3>
-            <p>
-              An academic machine-learning prototype that estimates machine
-              failure risk from manually supplied sensor readings.
-            </p>
-            <div class="detail-row">
-              <span>Dataset</span><strong>UCI AI4I 2020</strong>
-            </div>
-            <div class="detail-row">
-              <span>Algorithm</span><strong>Random Forest</strong>
-            </div>
-            <div class="detail-row">
-              <span>Input features</span><strong>6 sensor features</strong>
-            </div>
-            <div class="detail-row">
-              <span>Backend</span><strong>FastAPI</strong>
-            </div>
+            <p>An academic machine-learning prototype that estimates machine failure risk from manually supplied sensor readings.</p>
+            <div class="detail-row"><span>Dataset</span><strong>UCI AI4I 2020</strong></div>
+            <div class="detail-row"><span>Algorithm</span><strong>Random Forest</strong></div>
+            <div class="detail-row"><span>Input features</span><strong>6 sensor features</strong></div>
+            <div class="detail-row"><span>Backend</span><strong>FastAPI</strong></div>
           </article>
         </div>
       </section>
@@ -196,8 +181,7 @@
             </div>
 
             <form id="prediction-form">
-              <label class="form-label">
-                Machine type
+              <label class="form-label">Machine type
                 <select id="machine_type">
                   <option value="L">L — Low quality variant</option>
                   <option value="M" selected>M — Medium quality variant</option>
@@ -206,28 +190,23 @@
               </label>
 
               <div class="input-grid">
-                <label class="form-label">
-                  Air temperature <small>Kelvin (K)</small>
+                <label class="form-label">Air temperature <small>Kelvin (K)</small>
                   <input id="air_temperature" type="number" min="250" max="350" step="0.1" value="300.0" required>
                 </label>
 
-                <label class="form-label">
-                  Process temperature <small>Kelvin (K)</small>
+                <label class="form-label">Process temperature <small>Kelvin (K)</small>
                   <input id="process_temperature" type="number" min="250" max="400" step="0.1" value="310.0" required>
                 </label>
 
-                <label class="form-label">
-                  Rotational speed <small>Revolutions per minute (RPM)</small>
+                <label class="form-label">Rotational speed <small>Revolutions per minute (RPM)</small>
                   <input id="rotational_speed" type="number" min="0" max="5000" step="1" value="1500" required>
                 </label>
 
-                <label class="form-label">
-                  Torque <small>Newton metres (Nm)</small>
+                <label class="form-label">Torque <small>Newton metres (Nm)</small>
                   <input id="torque" type="number" min="0" max="100" step="0.1" value="40" required>
                 </label>
 
-                <label class="form-label full-width">
-                  Tool wear <small>Minutes</small>
+                <label class="form-label full-width">Tool wear <small>Minutes</small>
                   <input id="tool_wear" type="number" min="0" max="300" step="1" value="100" required>
                 </label>
               </div>
@@ -236,9 +215,7 @@
                 Analyse machine <span>→</span>
               </button>
 
-              <p id="message" class="form-message" role="status">
-                Model status: checking…
-              </p>
+              <p id="message" class="form-message" role="status">Model status: checking…</p>
             </form>
           </section>
 
@@ -254,10 +231,7 @@
             <div id="empty-state" class="empty-state">
               <div class="empty-symbol">⌁</div>
               <h3>Waiting for analysis</h3>
-              <p>
-                Submit machine readings to display the estimated failure risk
-                and maintenance recommendation.
-              </p>
+              <p>Submit machine readings to display the estimated failure risk and maintenance recommendation.</p>
             </div>
 
             <div id="result" hidden>
@@ -298,29 +272,20 @@
         <div class="page-intro">
           <p class="eyebrow">MODEL TRANSPARENCY</p>
           <h2>Model information</h2>
-          <p>
-            Details about the dataset, model configuration, input features
-            and evaluation metrics.
-          </p>
+          <p>Details about the dataset, model configuration, input features and evaluation metrics.</p>
         </div>
 
         <div class="model-summary-grid">
           <article class="content-card">
             <p class="eyebrow">ALGORITHM</p>
             <h3>Random Forest Classifier</h3>
-            <p>
-              Ensemble machine-learning algorithm used to classify machine
-              failure based on sensor readings.
-            </p>
+            <p>Ensemble machine-learning algorithm used to classify machine failure based on sensor readings.</p>
           </article>
 
           <article class="content-card">
             <p class="eyebrow">DATASET</p>
             <h3>UCI AI4I 2020</h3>
-            <p>
-              Predictive maintenance dataset containing machine operating
-              conditions and failure labels.
-            </p>
+            <p>Predictive maintenance dataset containing machine operating conditions and failure labels.</p>
           </article>
         </div>
 
@@ -345,9 +310,7 @@
             <div><span>Test records</span><strong id="model-test-rows">—</strong></div>
           </div>
 
-          <p class="data-note" id="model-data-status">
-            Loading model metadata from the API…
-          </p>
+          <p class="data-note" id="model-data-status">Loading model metadata from the API…</p>
         </article>
 
         <article class="content-card features-card">
@@ -370,13 +333,7 @@
 
         <div class="disclaimer">
           <strong>Important limitation</strong>
-          <p>
-            This is an academic prototype that estimates failure probability
-            from supplied readings. It is not connected to live industrial
-            machinery and is not a safety-certified diagnostic system.
-            Predictions should not replace professional inspection or
-            operational safety procedures.
-          </p>
+          <p>This is an academic prototype that estimates failure probability from supplied readings. It is not connected to live industrial machinery and is not a safety-certified diagnostic system. Predictions should not replace professional inspection or operational safety procedures.</p>
         </div>
       </section>
 
