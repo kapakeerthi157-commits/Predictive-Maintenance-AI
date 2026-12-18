@@ -156,20 +156,46 @@ Accuracy alone is not sufficient to evaluate this project because machine failur
 
 ## 8. System Architecture
 
-```mermaid
 flowchart TD
-    A["UCI AI4I 2020 Dataset"] --> B["Google Colab: Data Cleaning and EDA"]
-    B --> C["Prepared Dataset"]
-    C --> D["Random Forest Training"]
-    D --> E["Model Evaluation"]
-    E --> F["Trained Model and Metadata"]
-    F --> G["FastAPI Backend"]
-    H["User Sensor Inputs"] --> I["Web Dashboard"]
-    I --> G
-    G --> J["Failure Probability and Risk Assessment"]
-    J --> I
-    I --> K["Prediction and Maintenance Recommendation"]
-```
+    A["AI4I 2020 Dataset<br/>10,000 records"] 
+    --> B["Data Cleaning and EDA<br/>Google Colab"]
+
+    B --> C["Feature Selection<br/>6 Input Features"]
+    C --> D["Stratified Data Splitting"]
+
+    D --> E["Training Data<br/>7,000 Records"]
+    D --> F["Validation Data<br/>1,000 Records"]
+    D --> G["Test Data<br/>2,000 Records"]
+
+    E --> H["Random Forest Classifier<br/>300 Trees"]
+    H --> F
+    F --> I["Threshold Selection<br/>0.46"]
+    H --> J["Final Model Evaluation"]
+    G --> J
+
+    I --> K["Trained Model Artifact<br/>Joblib"]
+    J --> L["Model Metadata<br/>Metrics and Configuration"]
+    K --> M["Deployment on Vercel"]
+    L --> M
+
+    subgraph APPLICATION["DEPLOYED APPLICATION"]
+        N["Frontend<br/>HTML, CSS, JavaScript"]
+        O["FastAPI Backend"]
+        P["Input Validation<br/>and Feature Preparation"]
+        Q["Random Forest Prediction"]
+        R["Failure Probability<br/>and Risk Assessment"]
+        S["Dashboard Results<br/>Recommendation"]
+
+        N -->|"Sensor readings"| O
+        O --> P
+        P --> Q
+        Q --> R
+        R --> S
+        S -->|"Display results"| N
+    end
+
+    M --> O
+    M --> N
 
 ### Workflow
 
